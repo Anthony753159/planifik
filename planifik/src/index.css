@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: #1d1d1f;
+  background: #fff;
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-brand-400;
+  }
+}
+
+/* ── React Flow overrides ── */
+
+.react-flow__node {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
+
+/* ── Premium node hover ── */
+
+.planifik-node {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.25s ease;
+}
+
+.planifik-node:hover {
+  transform: scale(1.04);
+  box-shadow:
+    0 0 0 1px var(--cat-color-light, rgba(0,0,0,0.04)),
+    0 8px 32px -8px var(--cat-color-glow, rgba(0,0,0,0.08));
+  border-color: var(--cat-color, #e5e7eb) !important;
+}
+
+.planifik-node.node-connected-hover {
+  border-color: var(--cat-color, #e5e7eb) !important;
+  box-shadow:
+    0 0 0 1px var(--cat-color-light, rgba(0,0,0,0.04)),
+    0 4px 16px -4px var(--cat-color-glow, rgba(0,0,0,0.06));
+}
+
+/* ── Edge handle (curvature drag) ── */
+
+.planifik-edge-handle {
+  opacity: 0;
+  transition: opacity 0.2s ease, r 0.15s ease;
+  cursor: grab;
+  pointer-events: all;
+}
+
+.planifik-edge-handle:active {
+  cursor: grabbing;
+}
+
+.planifik-edge-group:hover .planifik-edge-handle {
+  opacity: 1;
+}
+
+.planifik-edge-path {
+  transition: stroke 0.25s ease, stroke-width 0.2s ease, filter 0.25s ease;
+}
+
+/* ── Animated dash for edges ── */
+
+@keyframes edge-dash {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.planifik-edge-animated {
+  stroke-dasharray: 6 6;
+  animation: edge-dash 0.6s linear infinite;
+}
+
+/* ── Detail panel toggle ── */
+
+.detail-field {
+  @apply w-full bg-transparent text-[13px] text-gray-900 placeholder-gray-300
+         border-0 border-b border-gray-100 py-2 px-0
+         focus:outline-none focus:border-brand-400 transition-colors;
+}
+
+.detail-textarea {
+  @apply w-full bg-gray-50 text-[13px] text-gray-900 placeholder-gray-300
+         border border-gray-100 rounded-lg py-2.5 px-3 resize-none
+         focus:outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-100
+         transition-all;
+}
+
+/* ── Scrollbar ── */
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #e5e7eb;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d1d5db;
+}
