@@ -210,6 +210,51 @@ export default function NodeDetailPanel({ node, onClose, onUpdateData }: NodeDet
           </div>
         )}
 
+        {/* Régime de propriété + Quotité */}
+        {data.categoryId === 'patrimoine' && (
+          <>
+            <div>
+              <label className="text-[11px] font-medium text-gray-400 uppercase tracking-wider">Régime de propriété</label>
+              <select
+                className="detail-field appearance-none cursor-pointer"
+                value={data.regime || 'pleine-propriete'}
+                onChange={(e) => update('regime', e.target.value)}
+              >
+                <option value="pleine-propriete">Pleine propriété</option>
+                <option value="copropriete">Copropriété</option>
+                <option value="nue-propriete">Nue-propriété</option>
+                <option value="usufruit">Usufruit</option>
+                <option value="indivision">Indivision</option>
+              </select>
+            </div>
+            {data.regime && data.regime !== 'pleine-propriete' && (
+              <div>
+                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-wider">
+                  Quotité détenue
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    className="detail-field flex-1"
+                    placeholder="ex: 50"
+                    value={data.quotite ?? ''}
+                    onChange={(e) => update('quotite', e.target.value)}
+                  />
+                  <span className="text-[13px] text-gray-400 flex-shrink-0">%</span>
+                </div>
+                <p className="text-[10px] text-gray-300 mt-1">
+                  Part du bien détenue en {data.regime === 'copropriete' ? 'copropriété' :
+                    data.regime === 'nue-propriete' ? 'nue-propriété' :
+                    data.regime === 'usufruit' ? 'usufruit' : 'indivision'}.
+                  Seule cette quotité sera prise en compte dans le calcul successoral.
+                </p>
+              </div>
+            )}
+          </>
+        )}
+
         {/* Référence */}
         {(data.categoryId === 'protection' || data.categoryId === 'autre') && (
           <div>

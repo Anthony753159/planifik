@@ -214,18 +214,30 @@ function computeReserve(nbEnfants: number): number {
 // ── Main computation ──
 
 export function computeSuccession(nodes: Node[], edges: Edge[]): SuccessionResult {
-  // 1. Compute patrimoine
+  // 1. Compute patrimoine (applying quotité for co-owned assets)
   const patrimoineNodes = nodes.filter((n) => n.data?.categoryId === 'patrimoine')
   const assuranceVieNodes = nodes.filter((n) => n.data?.itemId === 'contrat-assurance')
 
   let patrimoineBrut = 0
   for (const n of patrimoineNodes) {
-    patrimoineBrut += parseAmount(n.data?.valeur)
+    const brut = parseAmount(n.data?.valeur)
+    const regime = n.data?.regime as string | undefined
+    const quotiteRaw = n.data?.quotite as string | number | undefined
+    const quotitePct = regime && regime !== 'pleine-propriete' && quotiteRaw
+      ? Math.max(0, Math.min(100, parseFloat(String(quotiteRaw)) || 100))
+      : 100
+    patrimoineBrut += brut * (quotitePct / 100)
   }
 
   let assuranceVie = 0
   for (const n of assuranceVieNodes) {
-    assuranceVie += parseAmount(n.data?.valeur)
+    const brut = parseAmount(n.data?.valeur)
+    const regime = n.data?.regime as string | undefined
+    const quotiteRaw = n.data?.quotite as string | number | undefined
+    const quotitePct = regime && regime !== 'pleine-propriete' && quotiteRaw
+      ? Math.max(0, Math.min(100, parseFloat(String(quotiteRaw)) || 100))
+      : 100
+    assuranceVie += brut * (quotitePct / 100)
   }
 
   // Assurance vie transmitted hors succession

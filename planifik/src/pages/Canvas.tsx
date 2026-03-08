@@ -200,7 +200,21 @@ export default function Canvas() {
 
   const updateNodeData = useCallback(
     (nId: string, newData: Record<string, unknown>) => {
-      setNodes((nds) => nds.map((n) => (n.id === nId ? { ...n, data: { ...n.data, ...newData } } : n)))
+      setNodes((nds) => nds.map((n) => {
+        if (n.id !== nId) return n
+        const merged = { ...n.data, ...newData }
+        if ('nom' in newData || 'prenom' in newData) {
+          const nom = (merged.nom as string) || ''
+          const prenom = (merged.prenom as string) || ''
+          if (nom || prenom) {
+            merged.label = [prenom, nom].filter(Boolean).join(' ')
+          } else {
+            const itemDef = findItem(merged.itemId)
+            if (itemDef) merged.label = itemDef.label
+          }
+        }
+        return { ...n, data: merged }
+      }))
     },
     [setNodes]
   )
