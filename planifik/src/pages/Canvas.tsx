@@ -21,11 +21,14 @@ import Sidebar from '../components/canvas/Sidebar'
 import SuggestionsPanel from '../components/canvas/SuggestionsPanel'
 import NodeDetailPanel from '../components/canvas/NodeDetailPanel'
 import KpiScore from '../components/canvas/KpiScore'
-import { IndicatorContext, type NodeIndicator } from '../components/canvas/canvasContext'
+import { IndicatorContext, FluxModeContext, type NodeIndicator, type FluxModeState } from '../components/canvas/canvasContext'
 import { findItem } from '../data/items'
 import { relationshipTypes, suggestRelation } from '../data/relationships'
 import SuccessionPanel from '../components/canvas/SuccessionPanel'
-import { Lightbulb, ArrowLeft, Trash2, Download, Pencil, Scale } from 'lucide-react'
+import RevenusPanel from '../components/canvas/RevenusPanel'
+import FluxRecap from '../components/canvas/FluxRecap'
+import { Lightbulb, ArrowLeft, Trash2, Download, Pencil, Scale, TrendingUp, Banknote } from 'lucide-react'
+import { REVENU_FIELDS } from '../data/fiscalite'
 
 const initialNodes: Node[] = [
   {
@@ -77,17 +80,57 @@ export default function Canvas() {
 
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
-  const [rightPanel, setRightPanel] = useState<'suggestions' | 'detail' | 'succession'>('suggestions')
+  const [rightPanel, setRightPanel] = useState<'suggestions' | 'detail' | 'succession' | 'revenus'>('suggestions')
   const [schemaOwner, setSchemaOwner] = useState('Mon patrimoine')
   const [editingLabel, setEditingLabel] = useState(false)
   const [edgeMenu, setEdgeMenu] = useState<EdgeMenu | null>(null)
+  const [fluxMode, setFluxMode] = useState(false)
 
   const selectedNode = useMemo(() => nodes.find((n) => n.id === selectedNodeId) || null, [nodes, selectedNodeId])
   const indicators = useMemo(() => computeIndicators(nodes, edges), [nodes, edges])
 
+  const fluxState = useMemo<FluxModeState>(() => {
+    if (!fluxMode) return { active: false, nodeIds: new Set<string>() }
+    const ids = new Set<string>()
+    for (const n of nodes) {
+      const rev = parseFloat(String(n.data?.revenu || '0').replace(/[^\d.,]/g, '').replace(',', '.'))
+      if (rev > 0 && REVENU_FIELDS[n.data?.itemId]) ids.add(n.id)
+    }
+    const moiNode = nodes.find((n) => n.data?.itemId === 'moi')
+    if (moiNode && ids.size > 0) ids.add(moiNode.id)
+    return { active: true, nodeIds: ids }
+  }, [fluxMode, nodes])
+
   const styledEdges = useMemo(() => {
     return edges.map((edge) => {
       const connected = hoveredNodeId && (edge.source === hoveredNodeId || edge.target === hoveredNodeId)
+
+      // Flux mode takes priority
+      if (fluxState.active) {
+        const srcFlux = fluxState.nodeIds.has(edge.source)
+        const tgtFlux = fluxState.nodeIds.has(edge.target)
+        if (srcFlux && tgtFlux) {
+          return {
+            ...edge,
+            animated: true,
+            style: { stroke: '#10b981', strokeWidth: 2.5, transition: 'stroke 0.4s ease, stroke-width 0.4s ease, opacity 0.4s ease' },
+            markerEnd: { type: MarkerType.ArrowClosed, color: '#10b981' },
+            labelStyle: { fill: '#059669', fontWeight: 600, fontSize: 10 },
+            labelBgStyle: { fill: '#ecfdf5', stroke: '#a7f3d0', strokeWidth: 0.5 },
+          }
+        }
+        return {
+          ...edge,
+          animated: false,
+          style: { stroke: '#e5e7eb', strokeWidth: 0.8, opacity: 0.3, transition: 'stroke 0.4s ease, stroke-width 0.4s ease, opacity 0.4s ease' },
+          markerEnd: { type: MarkerType.ArrowClosed, color: '#e5e7eb' },
+          labelStyle: { fill: '#d1d5db', fontWeight: 400, fontSize: 8 },
+          labelBgStyle: { fill: 'white', stroke: '#f3f4f6', strokeWidth: 0.5 },
+          labelBgPadding: [4, 2] as [number, number],
+          labelBgBorderRadius: 4,
+        }
+      }
+
       if (connected) {
         const hoveredNode = nodes.find((n) => n.id === hoveredNodeId)
         const color = catColors[hoveredNode?.data?.categoryId]?.hex || '#818cf8'
@@ -111,7 +154,7 @@ export default function Canvas() {
         labelBgBorderRadius: 4,
       }
     })
-  }, [edges, hoveredNodeId, nodes])
+  }, [edges, hoveredNodeId, nodes, fluxState])
 
   const onConnect = useCallback(
     (params: Connection) => {
@@ -259,6 +302,7 @@ export default function Canvas() {
 
   return (
     <IndicatorContext.Provider value={indicators}>
+    <FluxModeContext.Provider value={fluxState}>
       <div className="h-screen w-screen flex bg-white overflow-hidden">
         <Sidebar />
 
@@ -303,6 +347,12 @@ export default function Canvas() {
               <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-all">
                 <Download size={12} /><span className="hidden sm:inline">Exporter</span>
               </button>
+              <button
+                onClick={() => setFluxMode((v) => !v)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${fluxMode ? 'text-emerald-600 bg-emerald-50 ring-1 ring-emerald-200' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
+              >
+                <Banknote size={12} /><span className="hidden sm:inline">Flux</span>
+              </button>
               <div className="h-3.5 w-px bg-gray-100 mx-1" />
               <button
                 onClick={() => { setRightPanel('suggestions'); setSelectedNodeId(null) }}
@@ -315,6 +365,12 @@ export default function Canvas() {
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'succession' ? 'text-brand-600 bg-brand-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
               >
                 <Scale size={12} /><span className="hidden sm:inline">Succession</span>
+              </button>
+              <button
+                onClick={() => { setRightPanel('revenus'); setSelectedNodeId(null) }}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'revenus' ? 'text-emerald-600 bg-emerald-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}
+              >
+                <TrendingUp size={12} /><span className="hidden sm:inline">Revenus</span>
               </button>
             </div>
           </header>
@@ -364,6 +420,15 @@ export default function Canvas() {
                     </p>
                   </div>
                 </Panel>
+
+                {fluxMode && (
+                  <Panel position="bottom-right">
+                    <FluxRecap
+                      nodes={nodes}
+                      onOpenRevenus={() => { setFluxMode(false); setRightPanel('revenus'); setSelectedNodeId(null) }}
+                    />
+                  </Panel>
+                )}
               </ReactFlow>
 
               {/* Edge label menu */}
@@ -416,9 +481,17 @@ export default function Canvas() {
                 onClose={() => setRightPanel('suggestions')}
               />
             )}
+            {rightPanel === 'revenus' && (
+              <RevenusPanel
+                nodes={nodes}
+                edges={edges}
+                onClose={() => setRightPanel('suggestions')}
+              />
+            )}
           </div>
         </div>
       </div>
+    </FluxModeContext.Provider>
     </IndicatorContext.Provider>
   )
 }

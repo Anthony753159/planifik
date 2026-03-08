@@ -3,13 +3,15 @@ import { Handle, Position, type NodeProps } from 'reactflow'
 import { Lock, CheckCircle2, AlertCircle, User } from 'lucide-react'
 import { categories, findItem, type CategoryDef } from '../../data/items'
 import { getLogoUrl, type Institution } from '../../data/institutions'
-import { IndicatorContext } from './canvasContext'
+import { IndicatorContext, FluxModeContext } from './canvasContext'
 
 interface NodeData {
   label: string
   subtitle?: string
   value?: string
   valeur?: string
+  revenu?: string
+  charges?: string
   nom?: string
   prenom?: string
   coffreFort?: boolean
@@ -17,6 +19,8 @@ interface NodeData {
   itemId: string
   photoUrl?: string
   institution?: Institution
+  regime?: string
+  quotite?: string | number
 }
 
 const catColors: Record<string, {
@@ -60,6 +64,9 @@ function MoiNode({ id, data, selected }: NodeProps<NodeData>) {
   const colors = catColors.proche
   const indicators = useContext(IndicatorContext)
   const indicator = indicators.get(id)
+  const flux = useContext(FluxModeContext)
+  const fluxActive = flux.active
+  const fluxHighlight = fluxActive && flux.nodeIds.size > 0
 
   const displayName = data.nom
     ? (data.prenom ? `${data.prenom} ${data.nom}` : data.nom)
@@ -73,8 +80,8 @@ function MoiNode({ id, data, selected }: NodeProps<NodeData>) {
 
   return (
     <div
-      className={`planifik-node relative bg-white rounded-2xl border border-brand-200 min-w-[140px] max-w-[180px] pt-8 pb-3 px-4 text-center ${selected ? 'ring-2 ring-brand-200 ring-offset-1' : ''}`}
-      style={{ ...cssVars, boxShadow: '0 2px 8px rgba(99,102,241,0.08), 0 8px 24px rgba(99,102,241,0.04)' }}
+      className={`planifik-node relative bg-white rounded-2xl border min-w-[140px] max-w-[180px] pt-8 pb-3 px-4 text-center ${selected ? 'ring-2 ring-brand-200 ring-offset-1' : ''} ${fluxHighlight ? 'border-emerald-400 flux-glow-green' : 'border-brand-200'}`}
+      style={{ ...cssVars, boxShadow: fluxHighlight ? '0 0 20px rgba(16,185,129,0.25), 0 0 6px rgba(16,185,129,0.15)' : '0 2px 8px rgba(99,102,241,0.08), 0 8px 24px rgba(99,102,241,0.04)', transition: 'box-shadow 0.4s ease, border-color 0.4s ease, opacity 0.4s ease' }}
     >
       <Handle type="target" position={Position.Top} id="t-top" className={`${handleClass} !-top-1`} />
       <Handle type="source" position={Position.Bottom} id="s-bottom" className={`${handleClass} !-bottom-1`} />
@@ -113,12 +120,17 @@ function CategoryNode({ id, data, selected }: NodeProps<NodeData>) {
   const IconComponent = item?.icon
   const indicators = useContext(IndicatorContext)
   const indicator = indicators.get(id)
+  const flux = useContext(FluxModeContext)
+  const fluxActive = flux.active
+  const isFluxNode = flux.nodeIds.has(id)
+  const fluxDimmed = fluxActive && !isFluxNode
 
   const displayName = data.nom
     ? (data.prenom ? `${data.prenom} ${data.nom}` : data.nom)
     : data.label
 
   const displayValue = data.valeur || data.value
+  const displayRevenu = data.revenu
 
   const cssVars = {
     '--cat-color': colors.hex,
@@ -126,10 +138,14 @@ function CategoryNode({ id, data, selected }: NodeProps<NodeData>) {
     '--cat-color-light': colors.lightHex,
   } as CSSProperties
 
+  const fluxShadow = isFluxNode && fluxActive
+    ? '0 0 20px rgba(16,185,129,0.25), 0 0 6px rgba(16,185,129,0.15)'
+    : '0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.02)'
+
   return (
     <div
-      className={`planifik-node relative bg-white rounded-xl border ${colors.border} border-l-[3px] ${colors.accentBorder} min-w-[160px] max-w-[200px] px-4 py-3 ${selected ? 'ring-2 ring-brand-200 ring-offset-1' : ''}`}
-      style={{ ...cssVars, boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.02)' }}
+      className={`planifik-node relative bg-white rounded-xl border border-l-[3px] min-w-[160px] max-w-[200px] px-4 py-3 ${selected ? 'ring-2 ring-brand-200 ring-offset-1' : ''} ${isFluxNode && fluxActive ? 'border-emerald-400 border-l-emerald-500' : `${colors.border} ${colors.accentBorder}`}`}
+      style={{ ...cssVars, boxShadow: fluxShadow, opacity: fluxDimmed ? 0.25 : 1, transition: 'box-shadow 0.4s ease, border-color 0.4s ease, opacity 0.4s ease' }}
     >
       <Handle type="target" position={Position.Top} id="t-top" className={`${handleClass} !-top-1`} />
       <Handle type="source" position={Position.Bottom} id="s-bottom" className={`${handleClass} !-bottom-1`} />
@@ -163,6 +179,12 @@ function CategoryNode({ id, data, selected }: NodeProps<NodeData>) {
           )}
           {displayValue && (
             <p className="text-[10px] font-medium text-emerald-500 mt-0.5">{displayValue}</p>
+          )}
+          {displayRevenu && !displayValue && (
+            <p className="text-[10px] font-medium text-blue-500 mt-0.5">{displayRevenu} /an</p>
+          )}
+          {displayRevenu && displayValue && (
+            <p className="text-[9px] text-blue-400 mt-0.5">↳ {displayRevenu} /an</p>
           )}
         </div>
         {data.coffreFort && <Lock size={10} className="text-brand-400 flex-shrink-0" />}

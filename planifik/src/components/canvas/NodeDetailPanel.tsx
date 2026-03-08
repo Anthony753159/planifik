@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { type Node } from 'reactflow'
-import { X, Plus, Trash2, Lock, FileText, Camera, Search } from 'lucide-react'
+import { X, Plus, Trash2, Lock, FileText, Camera, Search, Banknote } from 'lucide-react'
 import { findItem, categoryMap } from '../../data/items'
 import { banks, insurers, type Institution } from '../../data/institutions'
+import { REVENU_FIELDS } from '../../data/fiscalite'
 
 interface NodeDetailPanelProps {
   node: Node | null
@@ -262,6 +263,43 @@ export default function NodeDetailPanel({ node, onClose, onUpdateData }: NodeDet
             <input type="text" className="detail-field" placeholder="N° de contrat, réf..." value={data.reference || ''} onChange={(e) => update('reference', e.target.value)} />
           </div>
         )}
+
+        {/* ── Revenus ── */}
+        {(() => {
+          const cfg = REVENU_FIELDS[data.itemId]
+          if (!cfg) return null
+          return (
+            <>
+              <div className="border-t border-gray-50" />
+              <div>
+                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-wider flex items-center gap-1">
+                  <Banknote size={11} /> {cfg.label}
+                </label>
+                <input
+                  type="text"
+                  className="detail-field"
+                  placeholder={cfg.placeholder}
+                  value={data.revenu || ''}
+                  onChange={(e) => update('revenu', e.target.value)}
+                />
+              </div>
+              {cfg.chargesLabel && (
+                <div>
+                  <label className="text-[11px] font-medium text-gray-400 uppercase tracking-wider">
+                    {cfg.chargesLabel}
+                  </label>
+                  <input
+                    type="text"
+                    className="detail-field"
+                    placeholder={cfg.chargesPlaceholder || 'ex: 0 €'}
+                    value={data.charges || ''}
+                    onChange={(e) => update('charges', e.target.value)}
+                  />
+                </div>
+              )}
+            </>
+          )
+        })()}
 
         <div className="border-t border-gray-50" />
 

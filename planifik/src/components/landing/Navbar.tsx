@@ -14,10 +14,10 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/70 backdrop-blur-2xl">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/70 backdrop-blur-2xl border-b border-gray-100/50">
       <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg bg-gray-900 flex items-center justify-center">
             <span className="text-white font-bold text-xs">P</span>
           </div>
           <span className="text-[15px] font-semibold tracking-tight text-gray-900">PLANIFIK</span>
@@ -28,19 +28,25 @@ export default function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="text-[13px] font-medium text-gray-500 hover:text-gray-900 transition-colors"
+              className="text-[13px] font-medium text-gray-400 hover:text-gray-900 transition-colors"
             >
               {link.label}
             </a>
           ))}
         </div>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-4">
+          <Link
+            to="/app"
+            className="text-[13px] font-medium text-gray-500 hover:text-gray-900 transition-colors"
+          >
+            Se connecter
+          </Link>
           <Link
             to="/app"
             className="px-4 py-2 text-[13px] font-medium text-white bg-gray-900 rounded-full hover:bg-gray-800 transition-colors"
           >
-            Ouvrir l'app
+            Essai gratuit
           </Link>
         </div>
 
@@ -68,12 +74,22 @@ export default function Navbar() {
                   {link.label}
                 </a>
               ))}
-              <Link
-                to="/app"
-                className="mt-2 px-4 py-2.5 text-[13px] font-medium text-white bg-gray-900 rounded-full text-center"
-              >
-                Ouvrir l'app
-              </Link>
+              <div className="flex flex-col gap-2 mt-2">
+                <Link
+                  to="/app"
+                  className="text-[14px] text-gray-500 text-center py-2"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Se connecter
+                </Link>
+                <Link
+                  to="/app"
+                  className="px-4 py-2.5 text-[13px] font-medium text-white bg-gray-900 rounded-full text-center"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Essai gratuit
+                </Link>
+              </div>
             </div>
           </motion.div>
         )}

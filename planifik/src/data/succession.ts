@@ -353,6 +353,41 @@ export function computeSuccession(nodes: Node[], edges: Edge[]): SuccessionResul
   }
 }
 
+// ── Bracket detail for UI ──
+
+export interface TaxBracketDetail {
+  from: number
+  to: number
+  rate: number
+  base: number
+  amount: number
+}
+
+export function computeTaxBracketDetails(taxable: number, type: string): TaxBracketDetail[] {
+  const bareme = getBareme(type)
+  if (taxable <= 0 || bareme.length === 0) return []
+
+  const details: TaxBracketDetail[] = []
+  let remaining = taxable
+  let prevLimit = 0
+
+  for (const { limit, rate } of bareme) {
+    const tranche = Math.min(remaining, limit - prevLimit)
+    if (tranche <= 0) break
+    details.push({
+      from: prevLimit,
+      to: prevLimit + tranche,
+      rate,
+      base: tranche,
+      amount: Math.round(tranche * rate),
+    })
+    remaining -= tranche
+    prevLimit = limit
+  }
+
+  return details
+}
+
 // ── Formatters ──
 
 export function formatEuro(n: number): string {
