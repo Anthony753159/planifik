@@ -29,7 +29,7 @@ import RevenusPanel from '../components/canvas/RevenusPanel'
 import FluxRecap from '../components/canvas/FluxRecap'
 import BeforeAfterPanel from '../components/canvas/BeforeAfterPanel'
 import { templates, type CanvasTemplate } from '../data/templates'
-import { Lightbulb, ArrowLeft, Trash2, Download, Pencil, Scale, TrendingUp, Banknote, GripVertical, X, Sparkles, LayoutTemplate, GitCompareArrows, Globe, Search } from 'lucide-react'
+import { Lightbulb, ArrowLeft, Trash2, Download, Pencil, Scale, TrendingUp, Banknote, GripVertical, X, Sparkles, LayoutTemplate, GitCompareArrows, Globe, Search, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { REVENU_FIELDS } from '../data/fiscalite'
 import { countries, DEFAULT_ZONE_WIDTH, DEFAULT_ZONE_HEIGHT } from '../data/countries'
 
@@ -159,6 +159,7 @@ export default function Canvas() {
   const [showTemplates, setShowTemplates] = useState(false)
   const [showCountryPicker, setShowCountryPicker] = useState(false)
   const [countrySearch, setCountrySearch] = useState('')
+  const [rightPanelCollapsed, setRightPanelCollapsed] = useState(false)
 
   const selectedNode = useMemo(() => nodes.find((n) => n.id === selectedNodeId) || null, [nodes, selectedNodeId])
   const indicators = useMemo(() => computeIndicators(nodes, edges), [nodes, edges])
@@ -305,7 +306,7 @@ export default function Canvas() {
       setEdgeMenu(null)
       return
     }
-    setSelectedNodeId(node.id); setRightPanel('detail'); setEdgeMenu(null)
+    setSelectedNodeId(node.id); setRightPanel('detail'); setRightPanelCollapsed(false); setEdgeMenu(null)
   }, [])
 
   const onEdgeClick = useCallback((event: React.MouseEvent, edge: Edge) => {
@@ -507,17 +508,21 @@ export default function Canvas() {
                 <Banknote size={12} /><span className="hidden sm:inline">Flux</span>
               </button>
               <div className="h-3.5 w-px bg-gray-100 mx-1" />
-              <button onClick={() => { setRightPanel('suggestions'); setSelectedNodeId(null) }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'suggestions' ? 'text-amber-600 bg-amber-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
+              <button onClick={() => { setRightPanel('suggestions'); setSelectedNodeId(null); setRightPanelCollapsed(false) }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'suggestions' && !rightPanelCollapsed ? 'text-amber-600 bg-amber-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
                 <Lightbulb size={12} /><span className="hidden sm:inline">Suggestions</span>
               </button>
-              <button onClick={() => { setRightPanel('succession'); setSelectedNodeId(null) }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'succession' ? 'text-brand-600 bg-brand-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
+              <button onClick={() => { setRightPanel('succession'); setSelectedNodeId(null); setRightPanelCollapsed(false) }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'succession' && !rightPanelCollapsed ? 'text-brand-600 bg-brand-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
                 <Scale size={12} /><span className="hidden sm:inline">Succession</span>
               </button>
-              <button onClick={() => { setRightPanel('revenus'); setSelectedNodeId(null) }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'revenus' ? 'text-emerald-600 bg-emerald-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
+              <button onClick={() => { setRightPanel('revenus'); setSelectedNodeId(null); setRightPanelCollapsed(false) }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'revenus' && !rightPanelCollapsed ? 'text-emerald-600 bg-emerald-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
                 <TrendingUp size={12} /><span className="hidden sm:inline">Revenus</span>
               </button>
-              <button onClick={() => { setRightPanel('avant-apres'); setSelectedNodeId(null) }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'avant-apres' ? 'text-purple-600 bg-purple-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
+              <button onClick={() => { setRightPanel('avant-apres'); setSelectedNodeId(null); setRightPanelCollapsed(false) }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'avant-apres' && !rightPanelCollapsed ? 'text-purple-600 bg-purple-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
                 <GitCompareArrows size={12} /><span className="hidden sm:inline">Avant/Après</span>
+              </button>
+              <div className="h-3.5 w-px bg-gray-100 mx-1" />
+              <button onClick={() => setRightPanelCollapsed((v) => !v)} className="p-1.5 rounded-lg text-gray-300 hover:text-gray-500 hover:bg-gray-50 transition-colors" title={rightPanelCollapsed ? 'Afficher le panneau' : 'Masquer le panneau'}>
+                {rightPanelCollapsed ? <PanelRightOpen size={14} /> : <PanelRightClose size={14} />}
               </button>
             </div>
           </header>
@@ -597,8 +602,8 @@ export default function Canvas() {
             </div>
 
             {/* Resizable right panel */}
-            {showPanel && (
-              <div className="flex-shrink-0 flex h-full" style={{ width: panelWidth }}>
+            {showPanel && !rightPanelCollapsed && (
+              <div className="flex-shrink-0 flex h-full transition-all duration-200" style={{ width: panelWidth }}>
                 <div onMouseDown={onResizeStart} className="w-1.5 flex-shrink-0 cursor-col-resize group hover:bg-brand-100 transition-colors relative flex items-center justify-center">
                   <GripVertical size={10} className="text-gray-200 group-hover:text-brand-400 transition-colors" />
                 </div>

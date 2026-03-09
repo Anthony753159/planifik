@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronRight, Plus } from 'lucide-react'
+import { ChevronDown, ChevronRight, Plus, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { categories, type CategoryDef, type ItemDef } from '../../data/items'
 
 const categoryColors: Record<string, { dot: string; hover: string; icon: string; plusBg: string; plusText: string }> = {
@@ -23,6 +23,7 @@ function onDragStart(event: React.DragEvent, item: ItemDef, category: CategoryDe
 }
 
 export default function Sidebar({ onItemClick }: SidebarProps) {
+  const [collapsed, setCollapsed] = useState(false)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({
     proche: true,
     professionnel: false,
@@ -34,15 +35,46 @@ export default function Sidebar({ onItemClick }: SidebarProps) {
   const toggle = (id: string) =>
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }))
 
+  if (collapsed) {
+    return (
+      <aside className="w-10 bg-white border-r border-gray-100 flex flex-col h-full items-center py-3 flex-shrink-0 transition-all duration-200">
+        <button
+          onClick={() => setCollapsed(false)}
+          className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
+          title="Afficher les éléments"
+        >
+          <PanelLeftOpen size={16} />
+        </button>
+        <div className="mt-4 space-y-2">
+          {categories.map((cat) => {
+            const colors = categoryColors[cat.color]
+            return (
+              <div key={cat.id} className={`w-2 h-2 rounded-full ${colors.dot}`} title={cat.label} />
+            )
+          })}
+        </div>
+      </aside>
+    )
+  }
+
   return (
-    <aside className="w-56 bg-white border-r border-gray-100 flex flex-col h-full">
-      <div className="px-4 pt-4 pb-3 border-b border-gray-100">
-        <h2 className="text-[12px] font-semibold text-gray-900 uppercase tracking-wider">
-          Éléments
-        </h2>
-        <p className="text-[11px] text-gray-400 mt-0.5">
-          Cliquez pour ajouter
-        </p>
+    <aside className="w-56 bg-white border-r border-gray-100 flex flex-col h-full flex-shrink-0 transition-all duration-200">
+      <div className="px-4 pt-4 pb-3 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h2 className="text-[12px] font-semibold text-gray-900 uppercase tracking-wider">
+            Éléments
+          </h2>
+          <p className="text-[11px] text-gray-400 mt-0.5">
+            Cliquez pour ajouter
+          </p>
+        </div>
+        <button
+          onClick={() => setCollapsed(true)}
+          className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-300 hover:text-gray-500 transition-colors"
+          title="Réduire le panneau"
+        >
+          <PanelLeftClose size={14} />
+        </button>
       </div>
 
       <div className="flex-1 overflow-y-auto py-2 px-2 space-y-0.5">
