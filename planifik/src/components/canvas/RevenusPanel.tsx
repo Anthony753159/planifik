@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { type Node, type Edge } from 'reactflow'
 import {
   X,
@@ -12,6 +12,9 @@ import {
   ChevronDown,
   Info,
   ArrowDown,
+  Shield,
+  AlertTriangle,
+  Building2,
 } from 'lucide-react'
 import {
   analyseRevenus,
@@ -19,9 +22,12 @@ import {
   formatPercent,
   REVENU_TYPE_LABELS,
   REVENU_TYPE_COLORS,
+  STATUT_PRO_LABELS,
+  SOUS_TYPE_CAPITAL_LABELS,
   type RevenuType,
   type RevenusAnalysis,
 } from '../../data/fiscalite'
+import { computeIFI } from '../../data/ifi'
 
 interface RevenusProps {
   nodes: Node[]
@@ -79,20 +85,30 @@ function Collapsible({ title, children, defaultOpen = false, count }: { title: s
 function SourcesList({ analysis }: { analysis: RevenusAnalysis }) {
   const maxNet = Math.max(...analysis.sources.map((s) => s.net), 1)
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       {analysis.sources.map((src) => {
         const color = REVENU_TYPE_COLORS[src.type]
         const Icon = TYPE_ICONS[src.type]
+        const badge = src.statutPro ? STATUT_PRO_LABELS[src.statutPro] : (src.sousTypeCapital ? SOUS_TYPE_CAPITAL_LABELS[src.sousTypeCapital] : null)
         return (
-          <div key={src.nodeId} className="flex items-center gap-2.5">
-            <div className="w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0" style={{ backgroundColor: color + '12' }}>
-              <Icon size={10} style={{ color }} />
+          <div key={src.nodeId}>
+            <div className="flex items-center gap-2.5">
+              <div className="w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0" style={{ backgroundColor: color + '12' }}>
+                <Icon size={10} style={{ color }} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-medium text-gray-700 truncate">{src.label}</p>
+                <Bar value={src.net} max={maxNet} color={color} />
+              </div>
+              <span className="text-[10px] font-semibold text-gray-800 flex-shrink-0">{formatEuro(src.net)}</span>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-medium text-gray-700 truncate">{src.label}</p>
-              <Bar value={src.net} max={maxNet} color={color} />
-            </div>
-            <span className="text-[10px] font-semibold text-gray-800 flex-shrink-0">{formatEuro(src.net)}</span>
+            {badge && (
+              <div className="ml-[30px] mt-0.5">
+                <span className="text-[8px] font-medium px-1.5 py-0.5 rounded-full bg-gray-50 text-gray-400 border border-gray-100">
+                  {badge}
+                </span>
+              </div>
+            )}
           </div>
         )
       })}
@@ -130,7 +146,6 @@ function IRDetail({ analysis }: { analysis: RevenusAnalysis }) {
 
   return (
     <div className="space-y-3">
-      {/* Waterfall */}
       <div className="bg-white rounded-lg border border-gray-100 p-3 space-y-1">
         {[
           { label: 'Revenu brut', value: ir.revenuBrut },
@@ -153,7 +168,6 @@ function IRDetail({ analysis }: { analysis: RevenusAnalysis }) {
         </div>
       </div>
 
-      {/* Tranches */}
       <div className="space-y-1.5">
         <p className="text-[9px] font-semibold text-gray-400 uppercase tracking-wider">Barème progressif</p>
         {ir.tranches.map((t, i) => (
@@ -170,17 +184,167 @@ function IRDetail({ analysis }: { analysis: RevenusAnalysis }) {
   )
 }
 
+function RetraiteDetail({ analysis }: { analysis: RevenusAnalysis }) {
+  const { retraite } = analysis
+  if (!retraite) return null
+
+  const hasTNS = retraite.regimes.some((r) => r.type !== 'salarie')
+  const hasMultiRegimes = retraite.regimes.length > 1
+
+  return (
+    <div className="space-y-3">
+      {/* Total */}
+      <div className="rounded-lg bg-blue-50/40 border border-blue-100/50 p-3 space-y-1.5">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] text-gray-500">Pension estimée</span>
+          <span className="text-[14px] font-bold text-blue-600">
+            {formatEuro(retraite.totalPension)}
+            <span className="text-[9px] text-gray-400 font-normal"> / an</span>
+          </span>
+        </div>
+        <div className="flex items-center justify-between text-[10px]">
+          <span className="text-gray-400">Taux de remplacement global</span>
+          <span className="font-medium text-blue-600">{formatPercent(retraite.tauxGlobal)}</span>
+        </div>
+        <Bar value={retraite.tauxGlobal} max={1} color="#3b82f6" />
+        {hasMultiRegimes && (
+          <p className="text-[8px] text-gray-400">Cumul de {retraite.regimes.length} régimes · carrière complète</p>
+        )}
+      </div>
+
+      {/* Per-regime breakdown */}
+      {retraite.regimes.map((regime, i) => {
+        const isTNSRegime = regime.type !== 'salarie'
+        return (
+          <div key={i} className="rounded-lg border border-gray-100 p-2.5 space-y-1">
+            <div className="flex items-center gap-1.5">
+              {isTNSRegime ? (
+                <AlertTriangle size={9} className="text-amber-400 flex-shrink-0" />
+              ) : (
+                <Shield size={9} className="text-blue-400 flex-shrink-0" />
+              )}
+              <span className="text-[9px] font-semibold text-gray-600">{regime.label}</span>
+            </div>
+            <div className="flex items-center justify-between text-[9px]">
+              <span className="text-gray-400">Revenus : {formatEuro(regime.revenus)}</span>
+              <span className="font-medium" style={{ color: isTNSRegime ? '#f59e0b' : '#3b82f6' }}>
+                {formatPercent(regime.tauxRemplacement)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-[9px]">
+              <span className="text-gray-400">Pension</span>
+              <span className="font-semibold text-gray-700">{formatEuro(regime.pensionEstimee)} / an</span>
+            </div>
+            <Bar value={regime.tauxRemplacement} max={1} color={isTNSRegime ? '#f59e0b' : '#3b82f6'} />
+          </div>
+        )
+      })}
+
+      {/* TNS alert */}
+      {hasTNS && (
+        <div className="rounded-lg bg-amber-50/50 border border-amber-100 p-2.5 space-y-1">
+          <div className="flex items-start gap-1.5">
+            <AlertTriangle size={10} className="text-amber-500 mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="text-[9px] font-semibold text-amber-700">Couverture TNS limitée</p>
+              <p className="text-[8px] text-amber-600/70 leading-relaxed mt-0.5">
+                Les régimes TNS offrent une retraite plus faible. Pensez au PER (Plan Épargne Retraite) ou contrat Madelin pour compléter.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function PFUDetail({ analysis }: { analysis: RevenusAnalysis }) {
+  const { pfu } = analysis
+  if (!pfu) return null
+
+  const isPFUBetter = pfu.meilleurOption === 'pfu'
+
+  return (
+    <div className="space-y-2">
+      <div className="rounded-lg border border-gray-100 p-3 space-y-2">
+        <p className="text-[9px] font-semibold text-gray-500 uppercase tracking-wider">Comparaison fiscale des capitaux</p>
+
+        {/* Breakdown */}
+        {pfu.dividendes > 0 && (
+          <div className="flex justify-between text-[9px]">
+            <span className="text-gray-400">Dividendes</span>
+            <span className="text-gray-600">{formatEuro(pfu.dividendes)}</span>
+          </div>
+        )}
+        {pfu.interets > 0 && (
+          <div className="flex justify-between text-[9px]">
+            <span className="text-gray-400">Intérêts</span>
+            <span className="text-gray-600">{formatEuro(pfu.interets)}</span>
+          </div>
+        )}
+        {pfu.plusValues > 0 && (
+          <div className="flex justify-between text-[9px]">
+            <span className="text-gray-400">Plus-values</span>
+            <span className="text-gray-600">{formatEuro(pfu.plusValues)}</span>
+          </div>
+        )}
+
+        <div className="border-t border-gray-50 pt-1.5 space-y-1">
+          {/* PFU row */}
+          <div className={`flex items-center justify-between text-[10px] rounded-md px-2 py-1 ${isPFUBetter ? 'bg-emerald-50' : 'bg-gray-50'}`}>
+            <span className={`font-medium ${isPFUBetter ? 'text-emerald-700' : 'text-gray-500'}`}>
+              PFU (Flat Tax 30%)
+            </span>
+            <span className={`font-bold ${isPFUBetter ? 'text-emerald-700' : 'text-gray-600'}`}>
+              {formatEuro(pfu.pfuTotal)}
+            </span>
+          </div>
+
+          {/* Barème row */}
+          <div className={`flex items-center justify-between text-[10px] rounded-md px-2 py-1 ${!isPFUBetter ? 'bg-emerald-50' : 'bg-gray-50'}`}>
+            <span className={`font-medium ${!isPFUBetter ? 'text-emerald-700' : 'text-gray-500'}`}>
+              Barème progressif
+            </span>
+            <span className={`font-bold ${!isPFUBetter ? 'text-emerald-700' : 'text-gray-600'}`}>
+              {formatEuro(pfu.baremeTotal)}
+            </span>
+          </div>
+        </div>
+
+        {/* Recommendation */}
+        <div className={`rounded-md px-2 py-1.5 text-[9px] ${isPFUBetter ? 'bg-emerald-50/50 text-emerald-600' : 'bg-indigo-50/50 text-indigo-600'}`}>
+          <span className="font-semibold">{isPFUBetter ? 'PFU recommandé' : 'Barème recommandé'}</span>
+          <span className="text-gray-400"> · économie de </span>
+          <span className="font-semibold">{formatEuro(pfu.economie)}</span>
+        </div>
+      </div>
+
+      {pfu.dividendes > 0 && (
+        <p className="text-[8px] text-gray-300 leading-relaxed">
+          Les dividendes bénéficient d'un abattement de 40% au barème progressif. Le PFU (12,8% IR + 17,2% PS) s'applique en une fois.
+        </p>
+      )}
+    </div>
+  )
+}
+
 function Tips({ analysis }: { analysis: RevenusAnalysis }) {
   const tips: { text: string; color: string }[] = []
+
+  const hasTNS = analysis.sources.some((s) => s.statutPro?.startsWith('tns'))
 
   if (analysis.ir.tmi >= 0.30 && analysis.byType.foncier > 0)
     tips.push({ text: 'TMI ≥ 30% + revenus fonciers → étudiez SCI à l\'IS ou LMNP', color: '#f59e0b' })
   if (analysis.ir.tmi >= 0.30 && analysis.byType.salaire > 50000)
     tips.push({ text: 'PER : déduisez vos versements de l\'IR', color: '#6366f1' })
-  if (analysis.byType.capitaux > 10000)
-    tips.push({ text: 'Capitaux > 10k€ → comparez PFU vs barème progressif', color: '#10b981' })
-  if (analysis.retraite && analysis.retraite.tauxRemplacement < 0.6)
-    tips.push({ text: 'Taux de remplacement < 60% → renforcez l\'épargne retraite', color: '#3b82f6' })
+  if (analysis.pfu && analysis.pfu.economie > 500)
+    tips.push({ text: `Capitaux : le ${analysis.pfu.meilleurOption === 'pfu' ? 'PFU' : 'barème'} vous ferait économiser ${formatEuro(analysis.pfu.economie)}`, color: '#10b981' })
+  if (hasTNS)
+    tips.push({ text: 'TNS : vérifiez vos droits à la retraite et envisagez un PER / Madelin', color: '#3b82f6' })
+  if (analysis.retraite && analysis.retraite.tauxGlobal < 0.45)
+    tips.push({ text: `Taux de remplacement ${formatPercent(analysis.retraite.tauxGlobal)} → renforcez l'épargne retraite`, color: '#ef4444' })
+  if (analysis.sources.some((s) => s.statutPro === 'tns-auto' && s.brut > 77700))
+    tips.push({ text: 'CA auto-entrepreneur > seuils → envisagez un passage en société', color: '#f59e0b' })
 
   if (tips.length === 0) return null
 
@@ -196,13 +360,29 @@ function Tips({ analysis }: { analysis: RevenusAnalysis }) {
   )
 }
 
+function parseAmount(s?: string): number {
+  if (!s) return 0
+  return parseFloat(s.replace(/[^\d.,]/g, '').replace(',', '.')) || 0
+}
+
 export default function RevenusPanel({ nodes, edges, onClose }: RevenusProps) {
   const analysis = analyseRevenus(nodes, edges)
   const hasSources = analysis.sources.length > 0
   const { ir } = analysis
 
+  const ifiResult = useMemo(() => {
+    const immos = nodes.filter((n) => n.data?.itemId === 'bien-immobilier').map((n) => {
+      const valeur = parseAmount(n.data?.valeur)
+      const regime = n.data?.regime as string | undefined
+      const quotiteRaw = n.data?.quotite as string | number | undefined
+      const quotite = regime && regime !== 'pleine-propriete' && quotiteRaw ? Math.max(0, Math.min(100, parseFloat(String(quotiteRaw)) || 100)) : 100
+      return { valeur, isResidencePrincipale: !!n.data?.isResidencePrincipale, quotite }
+    })
+    return computeIFI(immos)
+  }, [nodes])
+
   return (
-    <aside className="w-80 bg-white border-l border-gray-100 flex flex-col h-full">
+    <aside className="w-full bg-white border-l border-gray-100 flex flex-col h-full">
       {/* Header */}
       <div className="px-4 pt-4 pb-3 border-b border-gray-100 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -229,7 +409,6 @@ export default function RevenusPanel({ nodes, edges, onClose }: RevenusProps) {
             </div>
           </div>
 
-          {/* Key metrics row */}
           <div className="flex items-center gap-2">
             {[
               { label: 'IR', value: formatEuro(ir.impot), color: '#ef4444' },
@@ -251,12 +430,10 @@ export default function RevenusPanel({ nodes, edges, onClose }: RevenusProps) {
           <EmptyState />
         ) : (
           <>
-            {/* Type bar — always visible */}
             <div className="pb-2">
               <TypeBar analysis={analysis} />
             </div>
 
-            {/* Collapsible sections */}
             <Collapsible title="Sources" count={analysis.sources.length} defaultOpen={analysis.sources.length <= 3}>
               <SourcesList analysis={analysis} />
             </Collapsible>
@@ -264,6 +441,12 @@ export default function RevenusPanel({ nodes, edges, onClose }: RevenusProps) {
             <Collapsible title="Détail impôt sur le revenu">
               <IRDetail analysis={analysis} />
             </Collapsible>
+
+            {analysis.pfu && (
+              <Collapsible title="Fiscalité des capitaux (PFU vs Barème)">
+                <PFUDetail analysis={analysis} />
+              </Collapsible>
+            )}
 
             <Collapsible title="CSG / CRDS">
               <div className="rounded-lg bg-white border border-gray-100 p-3 space-y-1">
@@ -275,19 +458,20 @@ export default function RevenusPanel({ nodes, edges, onClose }: RevenusProps) {
               </div>
             </Collapsible>
 
-            {analysis.retraite && (
-              <Collapsible title="Estimation retraite">
-                <div className="rounded-lg bg-blue-50/40 border border-blue-100/50 p-3 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-gray-500">Pension estimée</span>
-                    <span className="text-[14px] font-bold text-blue-600">{formatEuro(analysis.retraite.pensionEstimee)}<span className="text-[9px] text-gray-400 font-normal"> / an</span></span>
-                  </div>
-                  <div className="flex items-center justify-between text-[10px]">
-                    <span className="text-gray-400">Taux de remplacement</span>
-                    <span className="font-medium text-blue-600">{formatPercent(analysis.retraite.tauxRemplacement)}</span>
-                  </div>
-                  <Bar value={analysis.retraite.tauxRemplacement} max={1} color="#3b82f6" />
-                  <p className="text-[8px] text-gray-400">~55% du brut · CNAV + complémentaire · carrière complète</p>
+            <Collapsible title="Estimation retraite" defaultOpen={!!analysis.retraite}>
+              <RetraiteDetail analysis={analysis} />
+            </Collapsible>
+
+            {ifiResult.patrimoineNet > 0 && (
+              <Collapsible title="IFI (Fortune immobilière)">
+                <div className={`rounded-lg border p-3 space-y-1.5 ${ifiResult.isAssujetti ? 'border-red-100 bg-red-50/30' : 'border-gray-100'}`}>
+                  <div className="flex items-center gap-1.5 mb-1"><Building2 size={10} className={ifiResult.isAssujetti ? 'text-red-500' : 'text-gray-400'} /><span className="text-[9px] font-semibold text-gray-500">Patrimoine immobilier net</span></div>
+                  <p className="text-[12px] font-bold text-gray-700">{formatEuro(ifiResult.patrimoineNet)}</p>
+                  {ifiResult.isAssujetti ? (
+                    <div className="flex justify-between text-[10px]"><span className="text-gray-500">IFI estimé</span><span className="font-bold text-red-600">{formatEuro(ifiResult.montantIFI)}</span></div>
+                  ) : (
+                    <p className="text-[9px] text-emerald-600 font-medium">Non assujetti (seuil: 1 300 000 €)</p>
+                  )}
                 </div>
               </Collapsible>
             )}
@@ -296,7 +480,6 @@ export default function RevenusPanel({ nodes, edges, onClose }: RevenusProps) {
               <Tips analysis={analysis} />
             </Collapsible>
 
-            {/* Disclaimer */}
             <div className="flex items-start gap-1.5 pt-3">
               <Info size={8} className="text-gray-300 mt-0.5 flex-shrink-0" />
               <p className="text-[8px] text-gray-300 leading-relaxed">

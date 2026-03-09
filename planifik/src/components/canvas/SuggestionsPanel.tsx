@@ -443,7 +443,7 @@ export default function SuggestionsPanel({
   const savingsCount = suggestions.filter((s) => s.moneySaving).length
 
   return (
-    <aside className="w-[340px] bg-[#fafafa] border-l border-gray-100 flex flex-col h-full">
+    <aside className="w-full bg-[#fafafa] border-l border-gray-100 flex flex-col h-full">
       {/* Header */}
       <div className="px-4 pt-4 pb-3 border-b border-gray-100 bg-white">
         <div className="flex items-center justify-between mb-3">
