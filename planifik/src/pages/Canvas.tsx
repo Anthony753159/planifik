@@ -27,9 +27,11 @@ import { relationshipTypes, suggestSmartLabel, buildOwnershipLabel, buildCoproLa
 import SuccessionPanel from '../components/canvas/SuccessionPanel'
 import RevenusPanel from '../components/canvas/RevenusPanel'
 import FluxRecap from '../components/canvas/FluxRecap'
+import BeforeAfterPanel from '../components/canvas/BeforeAfterPanel'
 import { templates, type CanvasTemplate } from '../data/templates'
-import { Lightbulb, ArrowLeft, Trash2, Download, Pencil, Scale, TrendingUp, Banknote, GripVertical, X, Sparkles, LayoutTemplate } from 'lucide-react'
+import { Lightbulb, ArrowLeft, Trash2, Download, Pencil, Scale, TrendingUp, Banknote, GripVertical, X, Sparkles, LayoutTemplate, GitCompareArrows, Globe, Search } from 'lucide-react'
 import { REVENU_FIELDS } from '../data/fiscalite'
+import { countries, DEFAULT_ZONE_WIDTH, DEFAULT_ZONE_HEIGHT } from '../data/countries'
 
 const STORAGE_KEY = 'planifik-canvas'
 const EDGE_TYPE = 'default'
@@ -146,7 +148,7 @@ export default function Canvas() {
 
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
-  const [rightPanel, setRightPanel] = useState<'suggestions' | 'detail' | 'succession' | 'revenus'>('suggestions')
+  const [rightPanel, setRightPanel] = useState<'suggestions' | 'detail' | 'succession' | 'revenus' | 'avant-apres'>('suggestions')
   const [schemaOwner, setSchemaOwner] = useState('Mon patrimoine')
   const [editingLabel, setEditingLabel] = useState(false)
   const [edgeMenu, setEdgeMenu] = useState<EdgeMenu | null>(null)
@@ -155,6 +157,8 @@ export default function Canvas() {
   const [panelWidth, setPanelWidth] = useState(DEFAULT_PANEL)
   const [showOnboarding, setShowOnboarding] = useState(() => !localStorage.getItem(STORAGE_KEY))
   const [showTemplates, setShowTemplates] = useState(false)
+  const [showCountryPicker, setShowCountryPicker] = useState(false)
+  const [countrySearch, setCountrySearch] = useState('')
 
   const selectedNode = useMemo(() => nodes.find((n) => n.id === selectedNodeId) || null, [nodes, selectedNodeId])
   const indicators = useMemo(() => computeIndicators(nodes, edges), [nodes, edges])
@@ -296,7 +300,13 @@ export default function Canvas() {
 
   const onNodeMouseEnter = useCallback((_: React.MouseEvent, node: Node) => setHoveredNodeId(node.id), [])
   const onNodeMouseLeave = useCallback(() => setHoveredNodeId(null), [])
-  const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => { setSelectedNodeId(node.id); setRightPanel('detail'); setEdgeMenu(null) }, [])
+  const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
+    if (node.type === 'zone') {
+      setEdgeMenu(null)
+      return
+    }
+    setSelectedNodeId(node.id); setRightPanel('detail'); setEdgeMenu(null)
+  }, [])
 
   const onEdgeClick = useCallback((event: React.MouseEvent, edge: Edge) => {
     event.stopPropagation()
@@ -426,6 +436,32 @@ export default function Canvas() {
     URL.revokeObjectURL(url)
   }
 
+  const addCountryZone = useCallback((countryCode: string, countryLabel: string) => {
+    const existingZones = nodes.filter((n) => n.type === 'zone')
+    const offsetX = existingZones.length * (DEFAULT_ZONE_WIDTH + 40)
+
+    const moiNode = nodes.find((n) => n.data?.itemId === 'moi')
+    const baseX = moiNode ? moiNode.position.x - 80 : 300
+    const baseY = moiNode ? moiNode.position.y - 60 : 100
+
+    const zoneId = `zone-${countryCode.toLowerCase()}-${nodeId++}`
+    setNodes((nds) => [
+      {
+        id: zoneId,
+        type: 'zone',
+        position: { x: baseX + offsetX, y: baseY },
+        data: { countryCode, label: countryLabel },
+        style: { width: DEFAULT_ZONE_WIDTH, height: DEFAULT_ZONE_HEIGHT },
+        zIndex: -1,
+        draggable: true,
+        selectable: true,
+      },
+      ...nds,
+    ])
+    setShowCountryPicker(false)
+    setCountrySearch('')
+  }, [nodes, setNodes])
+
   const showPanel = rightPanel !== 'detail' || selectedNode
 
   return (
@@ -458,6 +494,9 @@ export default function Canvas() {
               <button onClick={() => setShowTemplates(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] text-gray-400 hover:text-brand-600 hover:bg-brand-50 transition-all">
                 <LayoutTemplate size={12} /><span className="hidden sm:inline">Templates</span>
               </button>
+              <button onClick={() => setShowCountryPicker(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-all">
+                <Globe size={12} /><span className="hidden sm:inline">Zone pays</span>
+              </button>
               <button onClick={onClear} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
                 <Trash2 size={12} /><span className="hidden sm:inline">Effacer</span>
               </button>
@@ -476,6 +515,9 @@ export default function Canvas() {
               </button>
               <button onClick={() => { setRightPanel('revenus'); setSelectedNodeId(null) }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'revenus' ? 'text-emerald-600 bg-emerald-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
                 <TrendingUp size={12} /><span className="hidden sm:inline">Revenus</span>
+              </button>
+              <button onClick={() => { setRightPanel('avant-apres'); setSelectedNodeId(null) }} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] transition-all ${rightPanel === 'avant-apres' ? 'text-purple-600 bg-purple-50' : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'}`}>
+                <GitCompareArrows size={12} /><span className="hidden sm:inline">Avant/Après</span>
               </button>
             </div>
           </header>
@@ -565,6 +607,7 @@ export default function Canvas() {
                   {rightPanel === 'detail' && <NodeDetailPanel node={selectedNode} onClose={() => { setSelectedNodeId(null); setRightPanel('suggestions') }} onUpdateData={updateNodeData} onDelete={deleteNode} />}
                   {rightPanel === 'succession' && <SuccessionPanel nodes={nodes} edges={edges} onClose={() => setRightPanel('suggestions')} />}
                   {rightPanel === 'revenus' && <RevenusPanel nodes={nodes} edges={edges} onClose={() => setRightPanel('suggestions')} />}
+                  {rightPanel === 'avant-apres' && <BeforeAfterPanel nodes={nodes} edges={edges} onClose={() => setRightPanel('suggestions')} onAddNode={addNodeAndConnect} />}
                 </div>
               </div>
             )}
@@ -607,6 +650,63 @@ export default function Canvas() {
                 <button onClick={() => setShowTemplates(false)} className="text-[12px] text-gray-400 hover:text-gray-600 transition-colors">
                   Commencer de zéro
                 </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Country zone picker modal */}
+        {showCountryPicker && (
+          <div className="fixed inset-0 z-[100] bg-black/30 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 relative max-h-[80vh] flex flex-col">
+              <button onClick={() => { setShowCountryPicker(false); setCountrySearch('') }} className="absolute top-4 right-4 p-1 rounded-lg hover:bg-gray-100 text-gray-400"><X size={16} /></button>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center"><Globe size={20} className="text-blue-600" /></div>
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">Ajouter une zone pays</h2>
+                  <p className="text-[12px] text-gray-400">Placez vos biens dans la zone correspondante</p>
+                </div>
+              </div>
+              <div className="relative mb-3">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300" />
+                <input
+                  type="text"
+                  placeholder="Rechercher un pays..."
+                  value={countrySearch}
+                  onChange={(e) => setCountrySearch(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2.5 text-[12px] bg-gray-50 rounded-xl border border-gray-100 focus:outline-none focus:ring-1 focus:ring-blue-200 focus:border-blue-300"
+                  autoFocus
+                />
+              </div>
+              <div className="flex-1 overflow-y-auto space-y-1">
+                {countries
+                  .filter((c) => c.label.toLowerCase().includes(countrySearch.toLowerCase()) || c.code.toLowerCase().includes(countrySearch.toLowerCase()))
+                  .map((c) => {
+                    const alreadyAdded = nodes.some((n) => n.type === 'zone' && n.data?.countryCode === c.code)
+                    return (
+                      <button
+                        key={c.code}
+                        onClick={() => !alreadyAdded && addCountryZone(c.code, c.label)}
+                        disabled={alreadyAdded}
+                        className={`w-full text-left rounded-xl p-3 transition-all group ${alreadyAdded ? 'opacity-40 cursor-not-allowed bg-gray-50' : 'hover:bg-blue-50/50 hover:border-blue-200 border border-transparent'}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-xl">{c.flag}</span>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[13px] font-medium text-gray-900">{c.label}</p>
+                            {c.conventionNote && (
+                              <p className="text-[10px] text-gray-400 mt-0.5 truncate">{c.conventionNote}</p>
+                            )}
+                          </div>
+                          {alreadyAdded ? (
+                            <span className="text-[10px] text-gray-300 bg-gray-100 px-2 py-0.5 rounded-full">Ajouté</span>
+                          ) : (
+                            <span className="text-[10px] text-blue-500 bg-blue-50 px-2 py-0.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">Ajouter</span>
+                          )}
+                        </div>
+                      </button>
+                    )
+                  })}
               </div>
             </div>
           </div>

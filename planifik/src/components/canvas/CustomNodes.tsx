@@ -4,6 +4,7 @@ import { Lock, CheckCircle2, AlertCircle, User } from 'lucide-react'
 import { categories, findItem, type CategoryDef } from '../../data/items'
 import { getLogoUrl, type Institution } from '../../data/institutions'
 import { IndicatorContext, FluxModeContext } from './canvasContext'
+import CountryZoneNode from './CountryZoneNode'
 
 interface NodeData {
   label: string
@@ -196,8 +197,9 @@ function CategoryNode({ id, data, selected }: NodeProps<NodeData>) {
 const MemoizedMoi = memo(MoiNode)
 const MemoizedCategory = memo(CategoryNode)
 
-export const nodeTypes: Record<string, typeof MemoizedCategory | typeof MemoizedMoi> = {
+export const nodeTypes: Record<string, React.ComponentType<NodeProps>> = {
   moi: MemoizedMoi,
+  zone: CountryZoneNode,
   ...Object.fromEntries(
     categories.map((cat: CategoryDef) => [cat.id, MemoizedCategory])
   ),

@@ -2,6 +2,7 @@ import Navbar from '../components/landing/Navbar'
 import Hero from '../components/landing/Hero'
 import SocialProof from '../components/landing/SocialProof'
 import Features from '../components/landing/Features'
+import BeforeAfter from '../components/landing/BeforeAfter'
 import HowItWorks from '../components/landing/HowItWorks'
 import Trust from '../components/landing/Trust'
 import Testimonials from '../components/landing/Testimonials'
@@ -17,6 +18,7 @@ export default function Landing() {
       <Hero />
       <SocialProof />
       <Features />
+      <BeforeAfter />
       <HowItWorks />
       <Trust />
       <Testimonials />

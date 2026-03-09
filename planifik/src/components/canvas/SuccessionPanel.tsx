@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { type Node, type Edge } from 'reactflow'
-import { X, Scale, AlertTriangle, Info, ChevronDown, Euro, Gift, Building2, Shield } from 'lucide-react'
+import { X, Scale, AlertTriangle, Info, ChevronDown, Euro, Gift, Building2, Shield, Globe } from 'lucide-react'
 import { computeSuccession, computeTaxBracketDetails, formatEuro, formatPercent, heirTypeLabel, type SuccessionResult, type HeirResult, type ExcludedPartner, type AssuranceVieDetail } from '../../data/succession'
 import { simulateDonations, type DonationSimulation } from '../../data/donation'
 import { computeIFI, type IFIResult } from '../../data/ifi'
 import { computeDemembrement } from '../../data/demembrement'
+import { groupPatrimoineByCountry } from '../../data/zones'
+import { findCountry } from '../../data/countries'
 
 interface SuccessionPanelProps {
   nodes: Node[]
@@ -245,7 +247,59 @@ function IFISection({ ifiResult }: { ifiResult: IFIResult }) {
   )
 }
 
-function ResultView({ result, donationSim, ifiResult, demembrementNodes }: { result: SuccessionResult; donationSim: DonationSimulation; ifiResult: IFIResult; demembrementNodes: { name: string; valeur: number; age: number; vNP: number; vUS: number; pctNP: number }[] }) {
+function InternationalSection({ nodes }: { nodes: Node[] }) {
+  const groups = useMemo(() => groupPatrimoineByCountry(nodes), [nodes])
+  const foreignGroups = groups.filter((g) => g.code !== 'FR' && g.code !== 'NONE')
+
+  if (foreignGroups.length === 0) return null
+
+  return (
+    <div className="space-y-2">
+      <div className="rounded-xl border border-blue-100 bg-blue-50/30 p-3 space-y-2.5">
+        <div className="flex items-center gap-2 mb-1">
+          <Globe size={12} className="text-blue-500" />
+          <span className="text-[10px] font-semibold text-blue-700 uppercase tracking-wider">Patrimoine international</span>
+        </div>
+        {groups.filter((g) => g.code !== 'NONE').map((group) => {
+          const country = findCountry(group.code)
+          const totalValue = group.nodes.reduce((s, n) => s + (parseFloat(String(n.data?.valeur || '0').replace(/[^\d.,]/g, '').replace(',', '.')) || 0), 0)
+          return (
+            <div key={group.code} className="rounded-lg bg-white border border-blue-100/50 p-2.5 space-y-1">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm">{country?.flag || '🌍'}</span>
+                  <span className="text-[10px] font-medium text-gray-700">{group.country}</span>
+                  <span className="text-[9px] text-gray-400">({group.nodes.length} bien{group.nodes.length > 1 ? 's' : ''})</span>
+                </div>
+                <span className="text-[10px] font-semibold text-gray-800">{formatEuro(totalValue)}</span>
+              </div>
+              {country && group.code !== 'FR' && (
+                <div className="flex items-start gap-1.5 mt-1">
+                  <Info size={8} className="text-blue-400 mt-0.5 flex-shrink-0" />
+                  <p className="text-[8px] text-blue-500 leading-relaxed">
+                    {country.conventionNote || (country.hasConvention ? 'Convention fiscale existante' : 'Pas de convention fiscale avec la France')}
+                  </p>
+                </div>
+              )}
+            </div>
+          )
+        })}
+        {foreignGroups.length > 0 && (
+          <div className="rounded-lg bg-amber-50 border border-amber-100 p-2.5 flex items-start gap-2">
+            <AlertTriangle size={10} className="text-amber-500 mt-0.5 flex-shrink-0" />
+            <p className="text-[8px] text-amber-700 leading-relaxed">
+              En tant que résident fiscal français, vous êtes imposé sur l'ensemble de votre patrimoine mondial.
+              Les biens situés à l'étranger peuvent être soumis à une double imposition.
+              Consultez un avocat fiscaliste spécialisé.
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function ResultView({ result, donationSim, ifiResult, demembrementNodes, nodes }: { result: SuccessionResult; donationSim: DonationSimulation; ifiResult: IFIResult; demembrementNodes: { name: string; valeur: number; age: number; vNP: number; vUS: number; pctNP: number }[]; nodes: Node[] }) {
   const taxColor = result.effectiveRate > 0.25 ? '#ef4444' : result.effectiveRate > 0.1 ? '#f59e0b' : '#10b981'
   const netTransmis = result.actifSuccessoral - result.totalTax
 
@@ -297,6 +351,10 @@ function ResultView({ result, donationSim, ifiResult, demembrementNodes }: { res
             )}
             <div className="border-t border-gray-100 pt-1 flex justify-between text-[10px]"><span className="font-semibold text-gray-700">= Actif successoral</span><span className="font-bold text-gray-900">{formatEuro(result.actifSuccessoral)}</span></div>
           </div>
+        </Collapsible>
+
+        <Collapsible title="Patrimoine international">
+          <InternationalSection nodes={nodes} />
         </Collapsible>
 
         {result.reserveHereditaire > 0 && (
@@ -412,7 +470,7 @@ export default function SuccessionPanel({ nodes, edges, onClose }: SuccessionPan
         </div>
       )}
       <div className="flex-1 overflow-y-auto p-4">
-        {hasData ? <ResultView result={result} donationSim={donationSim} ifiResult={ifiResult} demembrementNodes={demembrementNodes} /> : <EmptyState />}
+        {hasData ? <ResultView result={result} donationSim={donationSim} ifiResult={ifiResult} demembrementNodes={demembrementNodes} nodes={nodes} /> : <EmptyState />}
       </div>
       <div className="px-4 py-2 border-t border-gray-50">
         <p className="text-[8px] text-gray-300 flex items-center gap-1"><Euro size={8} /> Art. 777 à 787 C du CGI</p>
