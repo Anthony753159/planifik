@@ -33,7 +33,7 @@ import { Lightbulb, ArrowLeft, Trash2, Download, Pencil, Scale, TrendingUp, Bank
 import { REVENU_FIELDS } from '../data/fiscalite'
 import { countries, DEFAULT_ZONE_WIDTH, DEFAULT_ZONE_HEIGHT } from '../data/countries'
 
-const STORAGE_KEY = 'planifik-canvas'
+const STORAGE_KEY = 'shouldr-canvas'
 const EDGE_TYPE = 'default'
 
 const defaultNodes: Node[] = [
@@ -433,7 +433,7 @@ export default function Canvas() {
     const blob = new Blob([data], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
-    a.href = url; a.download = 'planifik-schema.json'; a.click()
+    a.href = url; a.download = 'shouldr-schema.json'; a.click()
     URL.revokeObjectURL(url)
   }
 
@@ -479,8 +479,8 @@ export default function Canvas() {
               </Link>
               <div className="h-3.5 w-px bg-gray-100" />
               <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded bg-gray-900 flex items-center justify-center"><span className="text-white font-bold text-[9px]">P</span></div>
-                <span className="text-[13px] font-semibold text-gray-900">PLANIFIK</span>
+                <img src="/logo-shouldr.png" alt="SHOULD-R" className="h-5 w-auto" />
+                <span className="text-[13px] font-semibold text-gray-900">SHOULD-R</span>
               </div>
               <div className="h-3.5 w-px bg-gray-100" />
               {editingLabel ? (
@@ -723,7 +723,7 @@ export default function Canvas() {
             <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 relative">
               <button onClick={() => setShowOnboarding(false)} className="absolute top-4 right-4 p-1 rounded-lg hover:bg-gray-100 text-gray-400"><X size={16} /></button>
               <div className="w-14 h-14 rounded-2xl bg-gray-900 flex items-center justify-center mx-auto mb-5"><Sparkles size={24} className="text-white" /></div>
-              <h2 className="text-xl font-bold text-gray-900 text-center mb-2">Bienvenue sur PLANIFIK</h2>
+              <h2 className="text-xl font-bold text-gray-900 text-center mb-2">Bienvenue sur SHOULD-R</h2>
               <p className="text-[13px] text-gray-500 text-center mb-6 leading-relaxed">Cartographiez votre patrimoine et planifiez votre transmission en quelques clics.</p>
               <div className="space-y-4 mb-6">
                 {[

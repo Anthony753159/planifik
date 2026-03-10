@@ -26,8 +26,8 @@ export const categories: CategoryDef[] = [
   {
     id: 'proche',
     label: 'Proche',
-    color: 'indigo',
-    colorHex: '#6366f1',
+    color: 'amber',
+    colorHex: '#d97706',
     items: [
       { id: 'moi', label: 'Moi', icon: CircleUser },
       { id: 'conjoint', label: 'Conjoint(e)', icon: Heart },

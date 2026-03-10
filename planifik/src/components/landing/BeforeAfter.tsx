@@ -82,7 +82,7 @@ const DETAIL_ROWS = [
   { label: 'Documents', icon: FileText, avant: 'Éparpillés', apres: 'Centralisés & sécurisés' },
 ]
 
-const STORAGE_KEY = 'planifik-canvas'
+const STORAGE_KEY = 'shouldr-canvas'
 
 function loadUserData(): { nodes: Node[]; edges: Edge[] } | null {
   try {
@@ -105,7 +105,7 @@ function ScenarioCard({ scenario, variant }: { scenario: Scenario; variant: 'ava
           {isAvant ? <AlertTriangle size={18} className={accent.text} /> : <CheckCircle2 size={18} className={accent.text} />}
         </div>
         <div>
-          <p className={`text-[11px] font-semibold ${accent.text} uppercase tracking-wider`}>{isAvant ? 'Sans optimisation' : 'Avec PLANIFIK'}</p>
+          <p className={`text-[11px] font-semibold ${accent.text} uppercase tracking-wider`}>{isAvant ? 'Sans optimisation' : 'Avec SHOULD-R'}</p>
           <p className="text-[13px] font-bold text-gray-900">{isAvant ? 'Situation actuelle' : 'Situation optimisée'}</p>
         </div>
       </div>
@@ -260,8 +260,8 @@ export default function BeforeAfter() {
           </h2>
           <p className="mt-4 text-base text-gray-500 max-w-2xl mx-auto font-light">
             {isLive
-              ? `Basé sur votre patrimoine de ${patrimoineLabel}, voici l'impact concret d'une optimisation avec PLANIFIK.`
-              : `Sur un patrimoine de ${patrimoineLabel}, découvrez l'impact concret d'une organisation patrimoniale avec PLANIFIK.`
+              ? `Basé sur votre patrimoine de ${patrimoineLabel}, voici l'impact concret d'une optimisation avec SHOULD-R.`
+              : `Sur un patrimoine de ${patrimoineLabel}, découvrez l'impact concret d'une organisation patrimoniale avec SHOULD-R.`
             }
           </p>
 

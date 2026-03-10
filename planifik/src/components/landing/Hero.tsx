@@ -17,8 +17,8 @@ import {
 } from 'lucide-react'
 
 const CARDS = [
-  { icon: FileText, title: 'Testament', detail: '2024 · Notaire', accent: '#6366f1' },
-  { icon: Home, title: 'Résidence', detail: '450 000 €', accent: '#8b5cf6' },
+  { icon: FileText, title: 'Testament', detail: '2024 · Notaire', accent: '#d97706' },
+  { icon: Home, title: 'Résidence', detail: '450 000 €', accent: '#b45309' },
   { icon: Wallet, title: 'Compte courant', detail: 'BNP Paribas', accent: '#10b981' },
   { icon: Shield, title: 'Assurance vie', detail: '120 000 €', accent: '#3b82f6' },
   { icon: PiggyBank, title: 'Épargne', detail: '35 000 €', accent: '#f59e0b' },
@@ -183,7 +183,7 @@ export default function Hero() {
           style={{
             background: `
               radial-gradient(ellipse at 50% 30%, rgba(254,226,226,${bgChaos * 0.25}) 0%, transparent 70%),
-              radial-gradient(ellipse at 50% 0%, rgba(238,242,255,${bgOrder * 0.4}) 0%, transparent 60%),
+              radial-gradient(ellipse at 50% 0%, rgba(255,251,235,${bgOrder * 0.4}) 0%, transparent 60%),
               #fafafa
             `,
           }}
@@ -207,7 +207,7 @@ export default function Hero() {
             const mx = (pa.l + pb.l) / 2
             const my = (pa.t + pb.t) / 2
             const offset = lerp(CHAOS_OFFSET[i], 0, ep)
-            const stroke = lerp(0, 1, ep) > 0.5 ? '#c7d2fe' : '#e5e7eb'
+            const stroke = lerp(0, 1, ep) > 0.5 ? '#fde68a' : '#e5e7eb'
             const dash = progress < 0.35 ? '2 2' : '0'
             const op = lerp(0.2, 0.45, ep)
             return (
@@ -346,7 +346,7 @@ export default function Hero() {
           }}
         >
           <span className="inline-block px-3.5 py-1 rounded-full bg-brand-50 border border-brand-100 text-[10px] md:text-[11px] font-semibold text-brand-600 uppercase tracking-wider mb-4 md:mb-5">
-            Avec PLANIFIK
+            Avec SHOULD-R
           </span>
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 leading-[1.1]">
             Votre patrimoine.
@@ -384,7 +384,7 @@ export default function Hero() {
             style={{ opacity: proofOp, transform: `translateY(${lerp(8, 0, proofOp)}px)` }}
           >
             <div className="flex -space-x-2">
-              {['#6366f1', '#ec4899', '#10b981', '#f59e0b'].map((c, i) => (
+              {['#d97706', '#ec4899', '#10b981', '#f59e0b'].map((c, i) => (
                 <div
                   key={i}
                   className="w-7 h-7 rounded-full border-2 border-white flex items-center justify-center text-[9px] font-bold text-white"

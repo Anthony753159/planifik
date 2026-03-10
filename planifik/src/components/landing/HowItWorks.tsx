@@ -7,7 +7,7 @@ const steps = [
     num: '01',
     title: 'Glissez vos éléments',
     description: 'Ajoutez proches, professionnels, biens et protections sur le canvas par simple glisser-déposer.',
-    color: '#6366f1',
+    color: '#d97706',
   },
   {
     icon: GitBranch,
@@ -20,7 +20,7 @@ const steps = [
     icon: Sparkles,
     num: '03',
     title: 'Recevez des suggestions',
-    description: 'PLANIFIK analyse votre schéma et propose des optimisations fiscales, successorales et de protection.',
+    description: 'SHOULD-R analyse votre schéma et propose des optimisations fiscales, successorales et de protection.',
     color: '#f59e0b',
   },
 ]

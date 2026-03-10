@@ -176,7 +176,7 @@ function IRDetail({ analysis }: { analysis: RevenusAnalysis }) {
               <span className="text-gray-400">{formatPercent(t.rate)}</span>
               <span className="font-medium text-gray-600">{formatEuro(t.amount)}</span>
             </div>
-            <Bar value={t.amount} max={maxAmt} color={t.rate === 0 ? '#d1d5db' : t.rate <= 0.11 ? '#6366f1' : t.rate <= 0.3 ? '#f59e0b' : '#ef4444'} />
+            <Bar value={t.amount} max={maxAmt} color={t.rate === 0 ? '#d1d5db' : t.rate <= 0.11 ? '#d97706' : t.rate <= 0.3 ? '#f59e0b' : '#ef4444'} />
           </div>
         ))}
       </div>
@@ -336,7 +336,7 @@ function Tips({ analysis }: { analysis: RevenusAnalysis }) {
   if (analysis.ir.tmi >= 0.30 && analysis.byType.foncier > 0)
     tips.push({ text: 'TMI ≥ 30% + revenus fonciers → étudiez SCI à l\'IS ou LMNP', color: '#f59e0b' })
   if (analysis.ir.tmi >= 0.30 && analysis.byType.salaire > 50000)
-    tips.push({ text: 'PER : déduisez vos versements de l\'IR', color: '#6366f1' })
+    tips.push({ text: 'PER : déduisez vos versements de l\'IR', color: '#d97706' })
   if (analysis.pfu && analysis.pfu.economie > 500)
     tips.push({ text: `Capitaux : le ${analysis.pfu.meilleurOption === 'pfu' ? 'PFU' : 'barème'} vous ferait économiser ${formatEuro(analysis.pfu.economie)}`, color: '#10b981' })
   if (hasTNS)
@@ -412,7 +412,7 @@ export default function RevenusPanel({ nodes, edges, onClose }: RevenusProps) {
           <div className="flex items-center gap-2">
             {[
               { label: 'IR', value: formatEuro(ir.impot), color: '#ef4444' },
-              { label: 'TMI', value: formatPercent(ir.tmi), color: '#6366f1' },
+              { label: 'TMI', value: formatPercent(ir.tmi), color: '#d97706' },
               { label: '/mois', value: formatEuro(Math.round(ir.netApresImpot / 12)), color: '#10b981' },
             ].map((m) => (
               <div key={m.label} className="flex-1 rounded-lg bg-gray-50 px-2 py-1.5 text-center">

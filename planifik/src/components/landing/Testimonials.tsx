@@ -5,9 +5,9 @@ const testimonials = [
   {
     name: 'Marie D.',
     role: 'Mère de famille',
-    content: 'PLANIFIK m\'a permis de voir clairement comment mon patrimoine serait réparti entre mes enfants. J\'ai ajusté mes assurances-vie et économisé 12 000 € de droits de succession.',
+    content: 'SHOULD-R m\'a permis de voir clairement comment mon patrimoine serait réparti entre mes enfants. J\'ai ajusté mes assurances-vie et économisé 12 000 € de droits de succession.',
     initials: 'MD',
-    color: '#6366f1',
+    color: '#d97706',
   },
   {
     name: 'Pierre L.',
@@ -19,7 +19,7 @@ const testimonials = [
   {
     name: 'Sophie M.',
     role: 'Conseillère patrimoniale',
-    content: 'J\'utilise PLANIFIK avec tous mes clients. Le canvas rend les discussions patrimoniales concrètes et visuelles. C\'est devenu indispensable.',
+    content: 'J\'utilise SHOULD-R avec tous mes clients. Le canvas rend les discussions patrimoniales concrètes et visuelles. C\'est devenu indispensable.',
     initials: 'SM',
     color: '#f59e0b',
   },
@@ -50,7 +50,7 @@ export default function Testimonials() {
             Ils nous font confiance
           </h2>
           <p className="mt-4 text-base text-gray-500 max-w-md mx-auto font-light">
-            Découvrez comment PLANIFIK a simplifié leur gestion patrimoniale.
+            Découvrez comment SHOULD-R a simplifié leur gestion patrimoniale.
           </p>
         </motion.div>
 

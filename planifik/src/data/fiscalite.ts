@@ -387,8 +387,8 @@ export const REVENU_TYPE_LABELS: Record<RevenuType, string> = {
 }
 
 export const REVENU_TYPE_COLORS: Record<RevenuType, string> = {
-  salaire: '#6366f1',
-  foncier: '#8b5cf6',
+  salaire: '#d97706',
+  foncier: '#b45309',
   capitaux: '#10b981',
   bic: '#f59e0b',
   pension: '#3b82f6',

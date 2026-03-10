@@ -4,8 +4,8 @@ import { ChevronDown } from 'lucide-react'
 
 const faqs = [
   {
-    q: 'PLANIFIK remplace-t-il un notaire ou un conseiller patrimonial ?',
-    a: 'Non. PLANIFIK est un outil de visualisation et de préparation. Il vous aide à structurer votre patrimoine pour que vos échanges avec les professionnels soient plus efficaces et productifs.',
+    q: 'SHOULD-R remplace-t-il un notaire ou un conseiller patrimonial ?',
+    a: 'Non. SHOULD-R est un outil de visualisation et de préparation. Il vous aide à structurer votre patrimoine pour que vos échanges avec les professionnels soient plus efficaces et productifs.',
   },
   {
     q: 'Mes données patrimoniales sont-elles en sécurité ?',
@@ -13,7 +13,7 @@ const faqs = [
   },
   {
     q: 'Comment fonctionne le calcul des droits de succession ?',
-    a: 'PLANIFIK applique les barèmes fiscaux français en vigueur : abattements par lien de parenté, tranches progressives et cas particuliers (assurance-vie, donation au dernier vivant, etc.).',
+    a: 'SHOULD-R applique les barèmes fiscaux français en vigueur : abattements par lien de parenté, tranches progressives et cas particuliers (assurance-vie, donation au dernier vivant, etc.).',
   },
   {
     q: 'Puis-je partager mon schéma avec mon notaire ?',
@@ -24,7 +24,7 @@ const faqs = [
     a: 'Oui, le plan Essentiel est gratuit sans limite de temps. Il permet de cartographier jusqu\'à 10 éléments et 3 contacts. Aucune carte bancaire n\'est requise.',
   },
   {
-    q: 'Est-ce que PLANIFIK gère les régimes matrimoniaux ?',
+    q: 'Est-ce que SHOULD-R gère les régimes matrimoniaux ?',
     a: 'Oui. Vous pouvez préciser le régime de propriété (pleine propriété, copropriété, indivision, usufruit, nue-propriété) et la quotité détenue pour chaque bien.',
   },
 ]

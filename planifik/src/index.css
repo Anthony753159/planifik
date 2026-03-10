@@ -38,13 +38,13 @@ body {
 
 /* ── Premium node hover ── */
 
-.planifik-node {
+.shouldr-node {
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
               box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
               border-color 0.25s ease;
 }
 
-.planifik-node:hover {
+.shouldr-node:hover {
   transform: scale(1.04);
   box-shadow:
     0 0 0 1px var(--cat-color-light, rgba(0,0,0,0.04)),
@@ -52,7 +52,7 @@ body {
   border-color: var(--cat-color, #e5e7eb) !important;
 }
 
-.planifik-node.node-connected-hover {
+.shouldr-node.node-connected-hover {
   border-color: var(--cat-color, #e5e7eb) !important;
   box-shadow:
     0 0 0 1px var(--cat-color-light, rgba(0,0,0,0.04)),
@@ -61,22 +61,22 @@ body {
 
 /* ── Edge handle (curvature drag) ── */
 
-.planifik-edge-handle {
+.shouldr-edge-handle {
   opacity: 0;
   transition: opacity 0.2s ease, r 0.15s ease;
   cursor: grab;
   pointer-events: all;
 }
 
-.planifik-edge-handle:active {
+.shouldr-edge-handle:active {
   cursor: grabbing;
 }
 
-.planifik-edge-group:hover .planifik-edge-handle {
+.shouldr-edge-group:hover .shouldr-edge-handle {
   opacity: 1;
 }
 
-.planifik-edge-path {
+.shouldr-edge-path {
   transition: stroke 0.25s ease, stroke-width 0.2s ease, filter 0.25s ease;
 }
 
@@ -88,7 +88,7 @@ body {
   }
 }
 
-.planifik-edge-animated {
+.shouldr-edge-animated {
   stroke-dasharray: 6 6;
   animation: edge-dash 0.6s linear infinite;
 }

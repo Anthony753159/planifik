@@ -28,7 +28,7 @@ const catColors: Record<string, {
   border: string; iconBg: string; iconColor: string; accentBorder: string
   hex: string; glow: string; lightHex: string
 }> = {
-  proche:        { border: 'border-gray-100', iconBg: 'bg-indigo-50', iconColor: 'text-indigo-500', accentBorder: 'border-l-indigo-400', hex: '#818cf8', glow: 'rgba(129,140,248,0.15)', lightHex: 'rgba(129,140,248,0.08)' },
+  proche:        { border: 'border-gray-100', iconBg: 'bg-amber-50', iconColor: 'text-amber-600', accentBorder: 'border-l-amber-400', hex: '#d97706', glow: 'rgba(217,119,6,0.15)', lightHex: 'rgba(217,119,6,0.08)' },
   professionnel: { border: 'border-gray-100', iconBg: 'bg-sky-50',    iconColor: 'text-sky-500',    accentBorder: 'border-l-sky-400',    hex: '#38bdf8', glow: 'rgba(56,189,248,0.15)',  lightHex: 'rgba(56,189,248,0.08)' },
   patrimoine:    { border: 'border-gray-100', iconBg: 'bg-emerald-50', iconColor: 'text-emerald-500', accentBorder: 'border-l-emerald-400', hex: '#34d399', glow: 'rgba(52,211,153,0.15)', lightHex: 'rgba(52,211,153,0.08)' },
   protection:    { border: 'border-gray-100', iconBg: 'bg-amber-50',  iconColor: 'text-amber-500',  accentBorder: 'border-l-amber-400',  hex: '#fbbf24', glow: 'rgba(251,191,36,0.15)',  lightHex: 'rgba(251,191,36,0.08)' },
@@ -81,8 +81,8 @@ function MoiNode({ id, data, selected }: NodeProps<NodeData>) {
 
   return (
     <div
-      className={`planifik-node relative bg-white rounded-2xl border min-w-[140px] max-w-[180px] pt-8 pb-3 px-4 text-center ${selected ? 'ring-2 ring-brand-200 ring-offset-1' : ''} ${fluxHighlight ? 'border-emerald-400 flux-glow-green' : 'border-brand-200'}`}
-      style={{ ...cssVars, boxShadow: fluxHighlight ? '0 0 20px rgba(16,185,129,0.25), 0 0 6px rgba(16,185,129,0.15)' : '0 2px 8px rgba(99,102,241,0.08), 0 8px 24px rgba(99,102,241,0.04)', transition: 'box-shadow 0.4s ease, border-color 0.4s ease, opacity 0.4s ease' }}
+      className={`shouldr-node relative bg-white rounded-2xl border min-w-[140px] max-w-[180px] pt-8 pb-3 px-4 text-center ${selected ? 'ring-2 ring-brand-200 ring-offset-1' : ''} ${fluxHighlight ? 'border-emerald-400 flux-glow-green' : 'border-brand-200'}`}
+      style={{ ...cssVars, boxShadow: fluxHighlight ? '0 0 20px rgba(16,185,129,0.25), 0 0 6px rgba(16,185,129,0.15)' : '0 2px 8px rgba(217,119,6,0.08), 0 8px 24px rgba(217,119,6,0.04)', transition: 'box-shadow 0.4s ease, border-color 0.4s ease, opacity 0.4s ease' }}
     >
       <Handle type="target" position={Position.Top} id="t-top" className={`${handleClass} !-top-1`} />
       <Handle type="source" position={Position.Bottom} id="s-bottom" className={`${handleClass} !-bottom-1`} />
@@ -145,7 +145,7 @@ function CategoryNode({ id, data, selected }: NodeProps<NodeData>) {
 
   return (
     <div
-      className={`planifik-node relative bg-white rounded-xl border border-l-[3px] min-w-[160px] max-w-[200px] px-4 py-3 ${selected ? 'ring-2 ring-brand-200 ring-offset-1' : ''} ${isFluxNode && fluxActive ? 'border-emerald-400 border-l-emerald-500' : `${colors.border} ${colors.accentBorder}`}`}
+      className={`shouldr-node relative bg-white rounded-xl border border-l-[3px] min-w-[160px] max-w-[200px] px-4 py-3 ${selected ? 'ring-2 ring-brand-200 ring-offset-1' : ''} ${isFluxNode && fluxActive ? 'border-emerald-400 border-l-emerald-500' : `${colors.border} ${colors.accentBorder}`}`}
       style={{ ...cssVars, boxShadow: fluxShadow, opacity: fluxDimmed ? 0.25 : 1, transition: 'box-shadow 0.4s ease, border-color 0.4s ease, opacity 0.4s ease' }}
     >
       <Handle type="target" position={Position.Top} id="t-top" className={`${handleClass} !-top-1`} />

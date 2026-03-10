@@ -7,10 +7,8 @@ export default function Footer() {
         <div className="grid md:grid-cols-4 gap-10 pb-10">
           <div>
             <Link to="/" className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center">
-                <span className="text-white font-bold text-xs">P</span>
-              </div>
-              <span className="text-[15px] font-semibold tracking-tight text-gray-900">PLANIFIK</span>
+              <img src="/logo-shouldr.png" alt="SHOULD-R" className="h-7 w-auto" />
+              <span className="text-[15px] font-semibold tracking-tight text-gray-900">SHOULD-R</span>
             </Link>
             <p className="mt-4 text-[13px] text-gray-400 leading-relaxed">
               Simplifiez la gestion et la transmission de votre patrimoine.
@@ -50,7 +48,7 @@ export default function Footer() {
 
         <div className="pt-6 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-3">
           <p className="text-[12px] text-gray-400">
-            &copy; {new Date().getFullYear()} PLANIFIK. Tous droits réservés.
+            &copy; {new Date().getFullYear()} SHOULD-R. Tous droits réservés.
           </p>
           <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />

@@ -67,7 +67,7 @@ function generateSmartSuggestions(nodes: Node[], edges: Edge[]): SmartSuggestion
     suggestions.push({
       type: 'transmission',
       priority: 'medium',
-      title: 'Bienvenue sur PLANIFIK',
+      title: 'Bienvenue sur SHOULD-R',
       description: 'Commencez par glisser des éléments depuis le panneau de gauche pour cartographier votre patrimoine.',
     })
     return suggestions

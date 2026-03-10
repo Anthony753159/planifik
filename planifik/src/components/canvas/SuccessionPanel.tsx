@@ -118,7 +118,7 @@ function HeirRow({ heir, actifSuccessoral }: { heir: HeirResult; actifSuccessora
               {brackets.map((b, i) => (
                 <div key={i}>
                   <div className="flex items-center justify-between text-[9px]"><span className="text-gray-400">{formatPercent(b.rate)} sur {formatEuro(b.base)}</span><span className="font-semibold text-gray-600">{formatEuro(b.amount)}</span></div>
-                  <div className="h-0.5 rounded-full bg-gray-100 overflow-hidden mt-0.5"><div className="h-full rounded-full" style={{ width: `${(b.amount / maxBracket) * 100}%`, backgroundColor: b.rate <= 0.15 ? '#6366f1' : b.rate <= 0.30 ? '#f59e0b' : '#ef4444' }} /></div>
+                  <div className="h-0.5 rounded-full bg-gray-100 overflow-hidden mt-0.5"><div className="h-full rounded-full" style={{ width: `${(b.amount / maxBracket) * 100}%`, backgroundColor: b.rate <= 0.15 ? '#d97706' : b.rate <= 0.30 ? '#f59e0b' : '#ef4444' }} /></div>
                 </div>
               ))}
             </div>

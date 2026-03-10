@@ -17,10 +17,8 @@ export default function Navbar() {
     <nav className="fixed top-0 left-0 right-0 z-50 bg-white/70 backdrop-blur-2xl border-b border-gray-100/50">
       <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-gray-900 flex items-center justify-center">
-            <span className="text-white font-bold text-xs">P</span>
-          </div>
-          <span className="text-[15px] font-semibold tracking-tight text-gray-900">PLANIFIK</span>
+          <img src="/logo-shouldr.png" alt="SHOULD-R" className="h-7 w-auto" />
+          <span className="text-[15px] font-semibold tracking-tight text-gray-900">SHOULD-R</span>
         </Link>
 
         <div className="hidden md:flex items-center gap-8">
